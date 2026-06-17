@@ -55,8 +55,9 @@ python wsgi.py              # http://127.0.0.1:5001
    (`DATABASE_URL`, `SECRET_KEY`, optionally `SUPABASE_URL`/`SUPABASE_KEY`).
    Keep using the **pooler** host (`...pooler.supabase.com:6543`) — the direct
    `db.<ref>.supabase.co` host is IPv6-only and won't work on serverless.
-3. `vercel.json` routes app requests to `api/index.py`. Static assets live in
-   `public/static/` and are served by Vercel's CDN at `/static/...`. Deploy.
+3. Static assets live in `static/` at the project root. `vercel.json` maps
+   `/static/*` to that folder via `@vercel/static` (relative `dest`, no leading
+   slash — see [this fix](https://stackoverflow.com/questions/79648210)). Deploy.
 4. Run `python seed.py` once locally (it writes to the same Supabase DB) or
    create data through the UI.
 
@@ -81,6 +82,7 @@ akhlak/
     ├── employee.py     # Karyawan + CEO routes
     ├── hr.py           # HR / Admin routes
     ├── templates/
-public/
-    └── static/css/style.css
+static/
+    ├── css/style.css
+    └── favicon.svg
 ```
