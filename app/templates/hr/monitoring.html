@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Monitoring{% endblock %}
+{% block content %}
+<h1 class="page-title">Monitoring</h1>
+<p class="page-sub">Pantau progres pengisian penilaian per departemen</p>
+
+<div class="toolbar">
+  <form method="get" action="{{ url_for('hr.monitoring') }}" style="display:flex;gap:12px;">
+    <select name="department" onchange="this.form.submit()">
+      <option value="">Semua Departemen</option>
+      {% for d in departments %}<option value="{{ d }}" {{ 'selected' if d==selected_dept }}>{{ d }}</option>{% endfor %}
+    </select>
+    <select name="period_id" onchange="this.form.submit()">
+      {% for p in periods %}<option value="{{ p.id }}" {{ 'selected' if selected_period and p.id==selected_period.id }}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </form>
+  <div class="spacer"></div>
+  <form method="post" action="{{ url_for('hr.monitoring_remind') }}" style="display:inline">
+    <input type="hidden" name="department" value="{{ selected_dept }}">
+    <input type="hidden" name="period_id" value="{{ selected_period.id if selected_period else '' }}">
+    <button class="btn teal" type="submit">🔔 Kirim Pengingat</button>
+  </form>
+</div>
+
+{% if monitoring.period %}
+  {% for g in monitoring.groups %}
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;">{{ g.department }}</h2>
+      <div><span class="gap-tag">{{ g.pct }}%</span>
+        <div class="progress-mini" style="width:200px;margin-left:10px;"><div style="width:{{ g.pct }}%"></div></div>
+      </div>
+    </div>
+    <table class="tbl" style="margin-top:14px;">
+      <thead><tr><th>Karyawan</th><th>Jabatan</th><th>Penilaian Diselesaikan</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for row in g.employees %}
+        <tr>
+          <td><b>{{ row.employee.name }}</b></td>
+          <td>{{ row.employee.jabatan or '-' }}</td>
+          <td>{{ row.done }} / {{ row.expected }}</td>
+          <td>{% if row.complete %}<span class="badge done">Selesai</span>{% else %}<span class="badge pending">Belum selesai</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="panel"><div class="empty">Tidak ada data untuk filter ini.</div></div>
+  {% endfor %}
+{% else %}
+<div class="panel"><div class="empty">Belum ada periode penilaian.</div></div>
+{% endif %}
+{% endblock %}

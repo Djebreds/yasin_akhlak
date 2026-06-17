@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Data Karyawan{% endblock %}
+{% block content %}
+<h1 class="page-title">Mengelola Data Karyawan</h1>
+<p class="page-sub">Kelola data karyawan PT Energi Nusantara</p>
+
+<form class="toolbar" method="get" action="{{ url_for('hr.employees') }}">
+  <input type="text" name="q" value="{{ q }}" placeholder="Cari nama...">
+  <select name="jabatan" onchange="this.form.submit()">
+    <option value="">Semua Jabatan</option>
+    {% for j in jabatans %}<option value="{{ j }}" {{ 'selected' if j==selected_jabatan }}>{{ j }}</option>{% endfor %}
+  </select>
+  <select name="show" onchange="this.form.submit()">
+    <option value="active" {{ 'selected' if show=='active' }}>Karyawan Aktif</option>
+    <option value="inactive" {{ 'selected' if show=='inactive' }}>Nonaktif{% if inactive_count %} ({{ inactive_count }}){% endif %}</option>
+    <option value="all" {{ 'selected' if show=='all' }}>Semua</option>
+  </select>
+  <button class="btn ghost sm" type="submit">Filter</button>
+  <div class="spacer"></div>
+  <button type="button" class="btn" onclick="openCreate()">+ Tambah Karyawan</button>
+</form>
+
+<table class="tbl">
+  <thead><tr><th>NIP</th><th>Nama</th><th>Jabatan</th><th>Departemen</th><th>Email</th><th>Status</th><th>Aksi</th></tr></thead>
+  <tbody>
+    {% for e in items %}
+    <tr {% if not e.is_active %}style="opacity:.6"{% endif %}>
+      <td>{{ e.nip or '-' }}</td>
+      <td><b>{{ e.name }}</b></td>
+      <td>{{ e.jabatan or '-' }}</td>
+      <td>{{ e.department or '-' }}</td>
+      <td>{{ e.email or '-' }}</td>
+      <td>{% if e.is_active %}<span class="badge active">Aktif</span>{% else %}<span class="badge completed">Nonaktif</span>{% endif %}</td>
+      <td style="white-space:nowrap;">
+        {% if e.is_active %}
+        <button class="btn ghost sm" onclick='openEdit({{ {"id":e.id,"nip":e.nip,"name":e.name,"jabatan":e.jabatan,"department":e.department,"email":e.email,"phone":e.phone,"join_date":(e.join_date.isoformat() if e.join_date else "")}|tojson }})'>Edit</button>
+        <form method="post" action="{{ url_for('hr.employee_delete', emp_id=e.id, show=show) }}" style="display:inline" onsubmit="return confirm('Nonaktifkan karyawan {{ e.name }}? Data penilaian historis tetap tersimpan.')">
+          <button class="btn danger sm" type="submit">Nonaktifkan</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('hr.employee_restore', emp_id=e.id, show=show) }}" style="display:inline">
+          <button class="btn sm" type="submit">Pulihkan</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty">Tidak ada karyawan.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Create / Edit modal -->
+<div class="modal-bg" id="empModal">
+  <div class="modal">
+    <h3 id="modalTitle">Tambah Karyawan</h3>
+    <form method="post" id="empForm">
+      <div class="form-grid">
+        <div class="form-row"><label class="fld">NIP</label><input type="text" name="nip" id="f_nip" style="width:100%"></div>
+        <div class="form-row"><label class="fld">Nama *</label><input type="text" name="name" id="f_name" required style="width:100%"></div>
+        <div class="form-row"><label class="fld">Jabatan</label><input type="text" name="jabatan" id="f_jabatan" list="jabatanList" style="width:100%"></div>
+        <div class="form-row"><label class="fld">Departemen</label><input type="text" name="department" id="f_department" list="deptList" style="width:100%"></div>
+        <div class="form-row"><label class="fld">Email</label><input type="email" name="email" id="f_email" style="width:100%"></div>
+        <div class="form-row"><label class="fld">Telepon</label><input type="text" name="phone" id="f_phone" style="width:100%"></div>
+        <div class="form-row"><label class="fld">Tanggal Bergabung</label><input type="date" name="join_date" id="f_join" style="width:100%"></div>
+      </div>
+      <div id="accountFields">
+        <hr style="border:none;border-top:1px solid #eee;margin:8px 0 16px;">
+        <p style="color:var(--muted);font-size:13px;margin:0 0 10px;">Akun login (opsional)</p>
+        <div class="form-grid">
+          <div class="form-row"><label class="fld">Username</label><input type="text" name="username" style="width:100%"></div>
+          <div class="form-row"><label class="fld">Password</label><input type="password" name="password" style="width:100%"></div>
+          <div class="form-row"><label class="fld">Role</label>
+            <select name="role" style="width:100%"><option value="karyawan">Karyawan</option><option value="ceo">CEO / Owner</option><option value="hr">HR / Admin</option></select>
+          </div>
+        </div>
+      </div>
+      <datalist id="jabatanList">{% for j in jabatans %}<option value="{{ j }}">{% endfor %}</datalist>
+      <datalist id="deptList">{% for d in departments %}<option value="{{ d }}">{% endfor %}</datalist>
+      <div class="actions">
+        <button type="button" class="btn ghost" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+  const modal = document.getElementById('empModal');
+  const form = document.getElementById('empForm');
+  function openCreate() {
+    document.getElementById('modalTitle').textContent = 'Tambah Karyawan';
+    form.action = "{{ url_for('hr.employee_create') }}";
+    form.reset();
+    document.getElementById('accountFields').style.display = 'block';
+    modal.classList.add('show');
+  }
+  function openEdit(e) {
+    document.getElementById('modalTitle').textContent = 'Edit Karyawan';
+    form.action = "/hr/karyawan/" + e.id + "/edit";
+    document.getElementById('f_nip').value = e.nip || '';
+    document.getElementById('f_name').value = e.name || '';
+    document.getElementById('f_jabatan').value = e.jabatan || '';
+    document.getElementById('f_department').value = e.department || '';
+    document.getElementById('f_email').value = e.email || '';
+    document.getElementById('f_phone').value = e.phone || '';
+    document.getElementById('f_join').value = e.join_date || '';
+    document.getElementById('accountFields').style.display = 'none';
+    modal.classList.add('show');
+  }
+  function closeModal() { modal.classList.remove('show'); }
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+</script>
+{% endblock %}

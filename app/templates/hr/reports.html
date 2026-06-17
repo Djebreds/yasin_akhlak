@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Laporan{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+  <div>
+    <div style="font-weight:800;font-size:24px;line-height:1.1;">
+      <span style="color:var(--navy)">PT ENERGI</span><br><span style="color:var(--green)">NUSANTARA</span>
+    </div>
+  </div>
+  <div style="flex:1;min-width:240px;">
+    <h1 class="page-title" style="margin:0;">Laporan</h1>
+    <p class="page-sub" style="margin:0;">Unduh lampiran hasil penilaian</p>
+  </div>
+  <form method="get" action="{{ url_for('hr.reports') }}">
+    <select name="period_id" onchange="this.form.submit()">
+      {% for p in periods %}<option value="{{ p.id }}" {{ 'selected' if selected_period and p.id==selected_period.id }}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+{% set pid = selected_period.id if selected_period else None %}
+<div class="report-grid" style="margin-top:24px;">
+  <div class="report-card">
+    <h3>Laporan Individu</h3>
+    <p>Laporan detail per karyawan</p>
+    <a class="btn" href="{{ url_for('hr.report_download', kind='individu', period_id=pid) }}">📄 PDF</a>
+  </div>
+  <div class="report-card">
+    <h3>Laporan Divisi</h3>
+    <p>Rekap hasil penilaian per divisi</p>
+    <a class="btn" href="{{ url_for('hr.report_download', kind='divisi', period_id=pid) }}">📄 PDF</a>
+  </div>
+  <div class="report-card">
+    <h3>Talent Mapping</h3>
+    <p>Pemetaan talenta berdasarkan potensi dan kinerja</p>
+    <a class="btn" href="{{ url_for('hr.report_download', kind='talent', period_id=pid) }}">📄 PDF</a>
+  </div>
+  <div class="report-card">
+    <h3>IDP (Individual Development Plan)</h3>
+    <p>Rekomendasi pengembangan karyawan</p>
+    <a class="btn" href="{{ url_for('hr.report_download', kind='idp', period_id=pid) }}">📄 PDF</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Dashboard HR{% endblock %}
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+<p class="page-sub">Ringkasan sistem penilaian AKHLAK — PT Energi Nusantara</p>
+
+<div class="cards" style="margin-bottom:24px;">
+  <div class="card stat"><span class="ic">👥</span><div class="num">{{ stats.employees }}</div><div class="lbl">Total Karyawan</div></div>
+  <div class="card stat"><span class="ic">📅</span><div class="num">{{ stats.periods }}</div><div class="lbl">Total Periode</div></div>
+  <div class="card stat"><span class="ic">🟢</span><div class="num">{{ stats.active }}</div><div class="lbl">Periode Aktif</div></div>
+  <div class="card stat"><span class="ic">📝</span><div class="num">{{ stats.evaluations }}</div><div class="lbl">Total Penilaian Masuk</div></div>
+</div>
+
+<div class="panel">
+  <h2>Progress Penilaian per Departemen {% if period %}— {{ period.name }}{% endif %}</h2>
+  {% if monitoring.groups %}
+  <table class="tbl">
+    <thead><tr><th>Departemen</th><th>Karyawan</th><th>Progress</th><th></th></tr></thead>
+    <tbody>
+      {% for g in monitoring.groups %}
+      <tr>
+        <td><b>{{ g.department }}</b></td>
+        <td>{{ g.employees|length }}</td>
+        <td><div class="progress-mini"><div style="width:{{ g.pct }}%"></div></div></td>
+        <td>{{ g.pct }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">Belum ada data. Tambahkan karyawan dan aktifkan periode penilaian.</div>
+  {% endif %}
+</div>
+{% endblock %}

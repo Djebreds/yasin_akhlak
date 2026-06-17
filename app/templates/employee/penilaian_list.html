@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Isi Penilaian{% endblock %}
+{% block content %}
+<h1 class="page-title">Isi Penilaian</h1>
+{% if period %}
+<p class="page-sub">Periode aktif: <b>{{ period.name }}</b> — pilih rekan kerja untuk dinilai.</p>
+<table class="tbl">
+  <thead><tr><th>Nama</th><th>Jabatan</th><th>Departemen</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for it in items %}
+    <tr>
+      <td><b>{{ it.employee.name }}</b>{% if it.is_self %} <span class="badge incoming">Diri Sendiri</span>{% endif %}</td>
+      <td>{{ it.employee.jabatan or '-' }}</td>
+      <td>{{ it.employee.department or '-' }}</td>
+      <td>{% if it.done %}<span class="badge done">Selesai</span>{% else %}<span class="badge pending">Belum dinilai</span>{% endif %}</td>
+      <td style="text-align:right">
+        {% if it.done %}
+          <span style="color:var(--muted)">✓</span>
+        {% else %}
+          <a href="{{ url_for('employee.penilaian_form', target_id=it.employee.id) }}" class="btn sm">Nilai →</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="panel"><div class="empty">Belum ada periode penilaian yang aktif. Silakan tunggu HR mengaktifkan periode.</div></div>
+{% endif %}
+{% endblock %}

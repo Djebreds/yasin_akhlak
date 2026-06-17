@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Periode Penilaian{% endblock %}
+{% block content %}
+<h1 class="page-title">Periode Penilaian</h1>
+<p class="page-sub">Kelola periode penilaian AKHLAK</p>
+
+<div class="cards" style="margin-bottom:24px;">
+  <div class="card stat"><span class="ic">🟢</span><div class="num">{{ stats.active }}</div><div class="lbl">Periode Aktif</div></div>
+  <div class="card stat"><span class="ic">⏳</span><div class="num">{{ stats.incoming }}</div><div class="lbl">Periode Mendatang</div></div>
+  <div class="card stat"><span class="ic">✅</span><div class="num">{{ stats.completed }}</div><div class="lbl">Periode Selesai</div></div>
+  <div class="card stat"><span class="ic">📅</span><div class="num">{{ stats.total }}</div><div class="lbl">Total Periode</div></div>
+</div>
+
+<div class="toolbar">
+  <div class="spacer"></div>
+  <button type="button" class="btn" onclick="document.getElementById('pModal').classList.add('show')">+ Buat Periode</button>
+</div>
+
+<table class="tbl">
+  <thead><tr><th>Nama Periode</th><th>Mulai</th><th>Selesai</th><th>Status</th><th>Aksi</th></tr></thead>
+  <tbody>
+    {% for p in items %}
+    <tr>
+      <td><b>{{ p.name }}</b></td>
+      <td>{{ p.start_date.strftime('%d %b %Y') if p.start_date else '-' }}</td>
+      <td>{{ p.end_date.strftime('%d %b %Y') if p.end_date else '-' }}</td>
+      <td><span class="badge {{ p.status }}">{{ {'active':'Aktif','incoming':'Mendatang','completed':'Selesai'}[p.status] }}</span></td>
+      <td style="white-space:nowrap;">
+        {% if p.status != 'active' %}
+        <form method="post" action="{{ url_for('hr.period_status', pid=p.id) }}" style="display:inline">
+          <input type="hidden" name="status" value="active">
+          <button class="btn teal sm" type="submit">Aktifkan & Generate Form</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('hr.period_status', pid=p.id) }}" style="display:inline">
+          <input type="hidden" name="status" value="completed">
+          <button class="btn ghost sm" type="submit">Nonaktifkan</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('hr.period_delete', pid=p.id) }}" style="display:inline" onsubmit="return confirm('Hapus periode {{ p.name }}?')">
+          <button class="btn danger sm" type="submit">Hapus</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="empty">Belum ada periode penilaian.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="modal-bg" id="pModal">
+  <div class="modal">
+    <h3>Buat Periode Penilaian</h3>
+    <form method="post" action="{{ url_for('hr.period_create') }}">
+      <div class="form-row"><label class="fld">Nama Periode *</label><input type="text" name="name" placeholder="contoh: Q3 2026" required style="width:100%"></div>
+      <div class="form-grid">
+        <div class="form-row"><label class="fld">Tanggal Mulai</label><input type="date" name="start_date" style="width:100%"></div>
+        <div class="form-row"><label class="fld">Tanggal Selesai</label><input type="date" name="end_date" style="width:100%"></div>
+      </div>
+      <div class="form-row"><label class="fld">Status</label>
+        <select name="status" style="width:100%"><option value="incoming">Mendatang</option><option value="active">Aktif</option></select>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn ghost" onclick="document.getElementById('pModal').classList.remove('show')">Batal</button>
+        <button type="submit" class="btn">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

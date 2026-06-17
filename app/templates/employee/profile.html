@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Profil{% endblock %}
+{% block content %}
+<h1 class="page-title">Profil Saya</h1>
+<p class="page-sub">Lihat dan perbarui informasi Anda.</p>
+
+<div class="panel" style="max-width:680px;">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:22px;">
+    <div class="avatar" style="width:64px;height:64px;font-size:24px;background:var(--navy);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;">{{ me.initials if me else account.username[0]|upper }}</div>
+    <div>
+      <div style="font-size:20px;font-weight:700;">{{ me.name if me else account.username }}</div>
+      <div style="color:var(--muted);">
+        {% if me %}{{ me.jabatan or '-' }} · {{ me.department or '-' }}{% else %}{{ {'hr':'HR / Admin','karyawan':'Karyawan','ceo':'CEO / Owner'}[account.role] }}{% endif %}
+      </div>
+      <div style="color:var(--muted);font-size:13px;">
+        {% if me %}NIP: {{ me.nip or '-' }}{% else %}Username: {{ account.username }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if me %}
+  <form method="post" action="{{ url_for('employee.profile') }}">
+    <div class="form-grid">
+      <div class="form-row"><label class="fld">Nama</label><input type="text" name="name" value="{{ me.name }}" style="width:100%"></div>
+      <div class="form-row"><label class="fld">Email</label><input type="email" name="email" value="{{ me.email or '' }}" style="width:100%"></div>
+      <div class="form-row"><label class="fld">No. Telepon</label><input type="text" name="phone" value="{{ me.phone or '' }}" style="width:100%"></div>
+      <div class="form-row"><label class="fld">Jabatan</label><input type="text" name="jabatan" value="{{ me.jabatan or '' }}" style="width:100%"></div>
+      <div class="form-row"><label class="fld">Departemen</label><input type="text" name="department" value="{{ me.department or '' }}" style="width:100%"></div>
+    </div>
+    <button class="btn" type="submit">Simpan Perubahan</button>
+  </form>
+  {% else %}
+  <div class="flash info" style="margin:0;">
+    Akun ini (<b>{{ account.role|upper }}</b>) tidak terhubung ke data karyawan,
+    sehingga tidak ada profil karyawan untuk diubah.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

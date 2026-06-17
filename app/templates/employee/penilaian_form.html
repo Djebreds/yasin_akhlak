@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Form Penilaian{% endblock %}
+{% block content %}
+<h1 class="page-title">Sistem Penilaian Akhlak</h1>
+<div class="anon-banner">Penilaian ini bersifat ANONIM untuk menjaga objektivitas dan kenyamanan bersama</div>
+<p class="page-sub" style="margin-top:14px;">Menilai: <b>{{ target.name }}</b> · {{ target.jabatan or '-' }} — Periode {{ period.name }} · Halaman {{ page }} dari {{ total_pages }}</p>
+
+<form method="post" action="{{ url_for('employee.penilaian_form', target_id=target.id, page=page) }}">
+  <div class="survey-card">
+    {% for q in questions %}
+    <div class="q-block">
+      <p class="q-text">{{ q.question }}</p>
+      <div class="radio-row">
+        {% for val, text in scale %}
+        <label class="radio-opt" title="{{ text }}">
+          <input type="radio" name="{{ q.key }}" value="{{ val }}" {{ 'checked' if draft.get(q.key)==val }} required>
+          <span class="dot"></span><span class="num">{{ val }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="survey-actions">
+    {% if page > 1 %}
+      <button class="btn ghost" name="action" value="back">← Back</button>
+    {% else %}
+      <a href="{{ url_for('employee.penilaian_list') }}" class="btn ghost">Batal</a>
+    {% endif %}
+    {% if page < total_pages %}
+      <button class="btn" name="action" value="next">Next</button>
+    {% else %}
+      <button class="btn teal" name="action" value="submit">Kirim Penilaian</button>
+    {% endif %}
+  </div>
+</form>
+
+<p style="color:var(--muted);font-size:13px;margin-top:14px;">Skala: 1 = Sangat Tidak Setuju · 5 = Sangat Setuju</p>
+{% endblock %}
