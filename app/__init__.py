@@ -1,3 +1,4 @@
+import os
 from functools import wraps
 
 from flask import Flask, g, redirect, session, url_for, flash
@@ -5,9 +6,15 @@ from flask import Flask, g, redirect, session, url_for, flash
 from config import Config
 from .extensions import db
 
+_STATIC = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "public",
+    "static",
+)
+
 
 def create_app(config_class=Config):
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=_STATIC)
     app.config.from_object(config_class)
 
     db.init_app(app)
